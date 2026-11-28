@@ -2,39 +2,34 @@ package com.gym.model;
 
 import java.time.LocalDate;
 
-public class MembershipPlan {
-    private final String planId;
-    private final String planName;
-    private final int durationMonths;
-    private final double price;
+public abstract class MembershipPlan {
     private LocalDate startDate;
     private LocalDate endDate;
 
-    public MembershipPlan(String planId, String planName, int durationMonths, double price) {
-        this.planId = planId;
-        this.planName = planName;
-        this.durationMonths = durationMonths;
-        this.price = price;
-    }
+    public abstract String getPlanName();
+    public abstract int getDurationMonths();
+    public abstract double getPrice();
+    public abstract String getPerks();
 
     public void activate(LocalDate activationDate) {
         this.startDate = activationDate;
-        this.endDate = activationDate.plusMonths(durationMonths);
+        this.endDate = activationDate.plusMonths(getDurationMonths());
     }
 
-    public void extend(int months) {
+    public void extend() {
         LocalDate base = (endDate == null) ? LocalDate.now() : endDate;
-        this.endDate = base.plusMonths(months);
+        this.endDate = base.plusMonths(getDurationMonths());
     }
 
     public boolean isActive() {
         return endDate != null && !LocalDate.now().isAfter(endDate);
     }
 
-    public String getPlanId() { return planId; }
-    public String getPlanName() { return planName; }
-    public int getDurationMonths() { return durationMonths; }
-    public double getPrice() { return price; }
     public LocalDate getStartDate() { return startDate; }
     public LocalDate getEndDate() { return endDate; }
+
+    @Override
+    public String toString() {
+        return getPlanName() + " - P" + String.format("%,.2f", getPrice());
+    }
 }

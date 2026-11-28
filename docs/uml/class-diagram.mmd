@@ -1,4 +1,4 @@
-%% Class Diagram - Gym Membership System
+%% Class Diagram - Gym Membership System (Update 1)
 classDiagram
     class Person {
         <<abstract>>
@@ -6,99 +6,123 @@ classDiagram
         -String name
         -String email
         -String contactNumber
-        +getId() String
-        +getName() String
-        +getEmail() String
-        +getContactNumber() String
         +getRole()* String
     }
-
     class Member {
-        -MembershipPlan membershipPlan
         -MembershipStatus status
-        -List~Payment~ paymentHistory
-        -List~AttendanceRecord~ attendanceRecords
         +hasActiveMembership() boolean
         +addPayment(payment) void
         +addAttendanceRecord(record) void
-        +getRole() String
     }
-
     class Trainer {
         -List~String~ availability
-        -List~Session~ assignedSessions
-        +setAvailability(slots) void
-        +assignSession(session) void
-        +getRole() String
+        -List~String~ notifications
+        +addAvailability(slot) void
+        +onSessionBooked(session) void
     }
-
-    class Admin {
-        +getRole() String
-    }
+    class Admin
 
     class MembershipPlan {
-        -String planId
-        -String planName
-        -int durationMonths
-        -double price
+        <<abstract>>
         -LocalDate startDate
         -LocalDate endDate
+        +getPlanName()* String
+        +getDurationMonths()* int
+        +getPrice()* double
         +activate(date) void
-        +extend(months) void
+        +extend() void
         +isActive() boolean
+    }
+    class MonthlyPlan
+    class QuarterlyPlan
+    class AnnualPlan
+
+    class MembershipPlanFactory {
+        <<Factory>>
+        +createPlan(type)$ MembershipPlan
+    }
+
+    class PricingStrategy {
+        <<interface>>
+        +apply(basePrice) double
+        +getName() String
+    }
+    class RegularPricing
+    class StudentPricing
+    class SeniorPricing
+
+    class BookingListener {
+        <<interface>>
+        +onSessionBooked(session) void
     }
 
     class Session {
         -String sessionId
-        -LocalDateTime dateTime
+        -String slot
         -SessionStatus status
         +confirm() void
-        +cancel() void
     }
-
     class Payment {
         -String paymentId
         -double amount
-        -LocalDate date
-        -PaymentStatus status
+        -String pricingType
         +process() boolean
     }
-
     class AttendanceRecord {
         -String recordId
         -LocalDateTime timestamp
     }
 
+    class GymSystem {
+        <<Singleton>>
+        -GymSystem instance$
+        +getInstance()$ GymSystem
+    }
+    class GymFacade {
+        <<Facade>>
+        +registerMember(...) Member
+        +payMembership(member, pricing) Payment
+        +checkIn(member) AttendanceRecord
+        +bookSession(member, trainer, slot) Session
+        +generateReport() String
+    }
     class MembershipService {
-        +registerMember(member, plan) void
-        +processPayment(member, amount) Payment
-        +validateMembership(member) boolean
-        +renewPlan(member, amount, months) void
+        +payForPlan(member, pricing) Payment
+        +checkAccess(member) void
     }
-
     class BookingService {
-        +checkSlotAvailability(trainer, slot) boolean
-        +requestBooking(member, trainer, slot, dateTime) Session
-        +confirmSession(session) void
+        -List~BookingListener~ listeners
+        +addListener(listener) void
+        +requestBooking(member, trainer, slot) Session
     }
-
     class AttendanceService {
         +recordAttendance(member) AttendanceRecord
-        +getAttendanceLogs(member) List~AttendanceRecord~
         +generateReport(members) String
     }
 
     Person <|-- Member
     Person <|-- Trainer
     Person <|-- Admin
+    BookingListener <|.. Trainer
 
-    Member "1" --> "0..1" MembershipPlan : has
-    Member "1" --> "*" Payment : makes
-    Member "1" --> "*" AttendanceRecord : logs
-    Member "1" --> "*" Session : books
+    MembershipPlan <|-- MonthlyPlan
+    MembershipPlan <|-- QuarterlyPlan
+    MembershipPlan <|-- AnnualPlan
+    MembershipPlanFactory ..> MembershipPlan : creates
+
+    PricingStrategy <|.. RegularPricing
+    PricingStrategy <|.. StudentPricing
+    PricingStrategy <|.. SeniorPricing
+
+    Member "1" --> "1" MembershipPlan : has
+    Member "1" *-- "*" Payment : makes
+    Member "1" *-- "*" AttendanceRecord : logs
     Trainer "1" --> "*" Session : conducts
+    Session --> Member : bookedBy
 
-    MembershipService ..> Member : manages
-    MembershipService ..> Payment : creates
-    BookingService ..> Session : creates
-    AttendanceService ..> AttendanceRecord : creates
+    GymFacade --> GymSystem : uses
+    GymSystem *-- MembershipService
+    GymSystem *-- BookingService
+    GymSystem *-- AttendanceService
+    BookingService o-- BookingListener : notifies
+    MembershipService ..> PricingStrategy : uses

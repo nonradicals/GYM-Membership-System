@@ -19,4 +19,7 @@ public abstract class Person {
     public String getContactNumber() { return contactNumber; }
 
     public abstract String getRole();
+
+    @Override
+    public String toString() { return name + " (" + id + ")"; }
 }
