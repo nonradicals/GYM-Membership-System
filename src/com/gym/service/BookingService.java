@@ -4,19 +4,23 @@ import com.gym.core.IdGenerator;
 import com.gym.exception.SlotUnavailableException;
 import com.gym.model.Member;
 import com.gym.model.Session;
+import com.gym.model.SessionStatus;
 import com.gym.model.Trainer;
 import com.gym.observer.BookingListener;
+import com.gym.store.GymDataStore;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class BookingService {
     private final IdGenerator ids;
+    private final GymDataStore store;
     private final List<BookingListener> listeners = new ArrayList<>();
     private final List<Session> sessions = new ArrayList<>();
 
-    public BookingService(IdGenerator ids) {
+    public BookingService(IdGenerator ids, GymDataStore store) {
         this.ids = ids;
+        this.store = store;
     }
 
     public void addListener(BookingListener listener) { listeners.add(listener); }
@@ -37,6 +41,8 @@ public class BookingService {
             throw new SlotUnavailableException(slot + " is no longer available for " + trainer.getName() + ".");
         }
         Session session = new Session(ids.next("S"), member, trainer, slot);
+        store.saveBooking(session);
+
         trainer.assignSession(session);
         trainer.removeAvailability(slot);
         sessions.add(session);
@@ -45,7 +51,13 @@ public class BookingService {
     }
 
     public void confirmSession(Session session) {
+        store.updateSessionStatus(session, SessionStatus.CONFIRMED);
         session.confirm();
+    }
+
+    public void restore(Session session) {
+        sessions.add(session);
+        session.getTrainer().assignSession(session);
     }
 
     public List<Session> getSessions() { return sessions; }

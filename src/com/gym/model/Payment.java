@@ -10,11 +10,15 @@ public class Payment {
     private PaymentStatus status;
 
     public Payment(String paymentId, double amount, String pricingType, LocalDate date) {
+        this(paymentId, amount, pricingType, date, PaymentStatus.PENDING);
+    }
+
+    public Payment(String paymentId, double amount, String pricingType, LocalDate date, PaymentStatus status) {
         this.paymentId = paymentId;
         this.amount = amount;
         this.pricingType = pricingType;
         this.date = date;
-        this.status = PaymentStatus.PENDING;
+        this.status = status;
     }
 
     public boolean process() {

@@ -1,0 +1,9 @@
+# Copy this file to db.properties and fill in your Supabase details.
+# db.properties is in .gitignore so the password never gets pushed to GitHub.
+#
+# Supabase dashboard -> Connect -> Session pooler. Take the host, port and user from there.
+# If db.properties is missing, the app still runs in offline mode with sample data.
+
+db.url=jdbc:postgresql://aws-0-REGION.pooler.supabase.com:5432/postgres?sslmode=require
+db.user=postgres.YOUR_PROJECT_REF
+db.password=

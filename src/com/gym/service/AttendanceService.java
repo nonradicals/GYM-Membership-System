@@ -3,6 +3,7 @@ package com.gym.service;
 import com.gym.core.IdGenerator;
 import com.gym.model.AttendanceRecord;
 import com.gym.model.Member;
+import com.gym.store.GymDataStore;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -10,22 +11,24 @@ import java.util.List;
 
 public class AttendanceService {
     private final IdGenerator ids;
+    private final GymDataStore store;
     private final List<AttendanceRecord> allRecords = new ArrayList<>();
 
-    public AttendanceService(IdGenerator ids) {
+    public AttendanceService(IdGenerator ids, GymDataStore store) {
         this.ids = ids;
+        this.store = store;
     }
 
     public AttendanceRecord recordAttendance(Member member) {
-        AttendanceRecord record = new AttendanceRecord(ids.next("ATT"), member, LocalDateTime.now());
+        AttendanceRecord record = new AttendanceRecord(ids.next("ATT"), member, LocalDateTime.now().withNano(0));
+        store.saveAttendance(record);
         member.addAttendanceRecord(record);
         allRecords.add(record);
         return record;
     }
 
-    public void addHistoricalRecord(Member member, LocalDateTime when) {
-        AttendanceRecord record = new AttendanceRecord(ids.next("ATT"), member, when);
-        member.addAttendanceRecord(record);
+    public void restore(AttendanceRecord record) {
+        record.getMember().addAttendanceRecord(record);
         allRecords.add(record);
     }
 

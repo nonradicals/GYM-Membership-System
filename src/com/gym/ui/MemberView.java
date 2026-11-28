@@ -1,5 +1,6 @@
 package com.gym.ui;
 
+import com.gym.exception.DataAccessException;
 import com.gym.exception.MembershipExpiredException;
 import com.gym.exception.SlotUnavailableException;
 import com.gym.facade.GymFacade;
@@ -124,9 +125,13 @@ public class MemberView extends BorderPane {
                     + "Renewing your " + member.getMembershipPlan().getPlanName() + " plan instead.");
         }
 
-        Payment payment = facade.payMembership(member, pricing);
-        UiHelper.info("Payment successful", "Paid P" + String.format("%,.2f", payment.getAmount())
-                + ". Membership is active until " + member.getMembershipPlan().getEndDate() + ".");
+        try {
+            Payment payment = facade.payMembership(member, pricing);
+            UiHelper.info("Payment successful", "Paid P" + String.format("%,.2f", payment.getAmount())
+                    + ". Membership is active until " + member.getMembershipPlan().getEndDate() + ".");
+        } catch (DataAccessException ex) {
+            UiHelper.error("Payment failed", ex.getMessage());
+        }
         refresh();
     }
 
@@ -135,7 +140,7 @@ public class MemberView extends BorderPane {
             AttendanceRecord record = facade.checkIn(member);
             accessMessage.getStyleClass().setAll("label", "success-text");
             accessMessage.setText("Access granted. Attendance logged at " + record.getTimestamp().toLocalTime().withNano(0) + ".");
-        } catch (MembershipExpiredException ex) {
+        } catch (MembershipExpiredException | DataAccessException ex) {
             accessMessage.getStyleClass().setAll("label", "error-text");
             accessMessage.setText(ex.getMessage());
         }
@@ -153,7 +158,7 @@ public class MemberView extends BorderPane {
             Session session = facade.bookSession(member, trainer, slot);
             UiHelper.info("Booking sent", "Session " + session.getSessionId() + " requested. "
                     + trainer.getName() + " has been notified and will confirm it.");
-        } catch (MembershipExpiredException | SlotUnavailableException ex) {
+        } catch (MembershipExpiredException | SlotUnavailableException | DataAccessException ex) {
             UiHelper.error("Booking failed", ex.getMessage());
         }
         loadSlots();

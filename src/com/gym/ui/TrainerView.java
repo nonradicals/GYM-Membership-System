@@ -1,5 +1,6 @@
 package com.gym.ui;
 
+import com.gym.exception.DataAccessException;
 import com.gym.facade.GymFacade;
 import com.gym.model.AttendanceRecord;
 import com.gym.model.Session;
@@ -48,7 +49,11 @@ public class TrainerView extends BorderPane {
 
         Button addButton = new Button("Add slot");
         addButton.setOnAction(e -> {
-            trainer.addAvailability(dayBox.getValue() + " " + timeBox.getValue());
+            try {
+                facade.addSlot(trainer, dayBox.getValue() + " " + timeBox.getValue());
+            } catch (DataAccessException ex) {
+                UiHelper.error("Add slot", ex.getMessage());
+            }
             refresh();
         });
 
@@ -57,7 +62,11 @@ public class TrainerView extends BorderPane {
         removeButton.setOnAction(e -> {
             String selected = availabilityList.getSelectionModel().getSelectedItem();
             if (selected != null) {
-                trainer.removeAvailability(selected);
+                try {
+                    facade.removeSlot(trainer, selected);
+                } catch (DataAccessException ex) {
+                    UiHelper.error("Remove slot", ex.getMessage());
+                }
                 refresh();
             }
         });
@@ -82,7 +91,11 @@ public class TrainerView extends BorderPane {
                 UiHelper.info("Confirm session", "That session is already confirmed.");
                 return;
             }
-            facade.confirmSession(selected);
+            try {
+                facade.confirmSession(selected);
+            } catch (DataAccessException ex) {
+                UiHelper.error("Confirm session", ex.getMessage());
+            }
             refresh();
         });
 

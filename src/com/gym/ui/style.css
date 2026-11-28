@@ -93,6 +93,16 @@
     -fx-font-weight: bold;
 }
 
+.db-online {
+    -fx-text-fill: #2e7d32;
+    -fx-font-size: 11px;
+}
+
+.db-offline {
+    -fx-text-fill: #b26a00;
+    -fx-font-size: 11px;
+}
+
 .report-area {
     -fx-font-family: "Consolas", "Courier New", monospace;
 }

@@ -1,5 +1,6 @@
 package com.gym.ui;
 
+import com.gym.exception.DataAccessException;
 import com.gym.facade.GymFacade;
 import com.gym.model.Admin;
 import com.gym.model.Member;
@@ -72,6 +73,18 @@ public class LoginView extends GridPane {
         message.setId("login-message");
         add(message, 1, 5);
 
+        Label dataSource = new Label(facade.getDataSourceStatus());
+        boolean online = facade.getStartupWarning() == null && !facade.getDataSourceStatus().startsWith("Offline");
+        dataSource.getStyleClass().add(online ? "db-online" : "db-offline");
+        add(dataSource, 0, 6, 2, 1);
+        if (facade.getStartupWarning() != null) {
+            Label warning = new Label(facade.getStartupWarning());
+            warning.setWrapText(true);
+            warning.setMaxWidth(380);
+            warning.getStyleClass().add("error-text");
+            add(warning, 0, 7, 2, 1);
+        }
+
         loadAccounts();
     }
 
@@ -137,7 +150,7 @@ public class LoginView extends GridPane {
                 loadAccounts();
                 accountBox.setValue(member);
                 message.setText("Registered " + member.getName() + ". Pay for the plan to activate it.");
-            } catch (IllegalArgumentException ex) {
+            } catch (IllegalArgumentException | DataAccessException ex) {
                 UiHelper.error("Registration failed", ex.getMessage());
             }
         });

@@ -16,6 +16,11 @@ public abstract class MembershipPlan {
         this.endDate = activationDate.plusMonths(getDurationMonths());
     }
 
+    public void restore(LocalDate startDate, LocalDate endDate) {
+        this.startDate = startDate;
+        this.endDate = endDate;
+    }
+
     public void extend() {
         LocalDate base = (endDate == null) ? LocalDate.now() : endDate;
         this.endDate = base.plusMonths(getDurationMonths());

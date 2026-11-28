@@ -4,3 +4,5 @@ bin/
 .idea/
 *.iml
 .claude/
+db.properties
+sources.txt

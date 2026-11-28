@@ -10,6 +10,7 @@ import com.gym.model.Member;
 import com.gym.model.MembershipPlan;
 import com.gym.model.Payment;
 import com.gym.model.Session;
+import com.gym.model.SessionStatus;
 import com.gym.model.Trainer;
 import com.gym.pricing.PricingStrategy;
 import com.gym.pricing.RegularPricing;
@@ -46,6 +47,45 @@ public class GymFacade {
         system.getMembershipService().registerMember(member, plan);
         system.addMember(member);
         return member;
+    }
+
+    public void deleteMember(Member member) {
+        List<Session> theirSessions = new ArrayList<>(getSessionsOf(member));
+        List<Session> toRelease = theirSessions.stream()
+                .filter(s -> s.getStatus() != SessionStatus.CANCELLED)
+                .collect(Collectors.toList());
+        system.getStore().deleteMember(member, toRelease);
+
+        for (Session s : theirSessions) {
+            s.getTrainer().getAssignedSessions().remove(s);
+            system.getBookingService().getSessions().remove(s);
+        }
+        for (Session s : toRelease) {
+            s.getTrainer().addAvailability(s.getSlot());
+        }
+        system.getAttendanceService().getAllRecords().removeIf(r -> r.getMember() == member);
+        system.getMembers().remove(member);
+    }
+
+    public void addSlot(Trainer trainer, String slot) {
+        if (trainer.getAvailability().contains(slot)) {
+            return;
+        }
+        system.getStore().addSlot(trainer, slot);
+        trainer.addAvailability(slot);
+    }
+
+    public void removeSlot(Trainer trainer, String slot) {
+        system.getStore().removeSlot(trainer, slot);
+        trainer.removeAvailability(slot);
+    }
+
+    public String getDataSourceStatus() {
+        return system.getStore().getDescription();
+    }
+
+    public String getStartupWarning() {
+        return system.getStartupWarning();
     }
 
     public void changePlan(Member member, String planType) {

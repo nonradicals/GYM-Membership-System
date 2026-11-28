@@ -16,4 +16,4 @@ if errorlevel 1 (
 )
 del sources.txt
 copy /y src\com\gym\ui\style.css bin\com\gym\ui\ > nul
-java --module-path lib\javafx --add-modules javafx.controls -cp bin com.gym.Main
+java --module-path lib\javafx --add-modules javafx.controls -cp "bin;lib\postgresql-42.7.4.jar" com.gym.Main

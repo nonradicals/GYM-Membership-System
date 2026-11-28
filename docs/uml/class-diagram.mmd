@@ -1,4 +1,4 @@
-%% Class Diagram - Gym Membership System (Update 1)
+%% Class Diagram - Gym Membership System (Update 2)
 classDiagram
     class Person {
         <<abstract>>
@@ -99,6 +99,53 @@ classDiagram
         +recordAttendance(member) AttendanceRecord
         +generateReport(members) String
     }
+
+    class GymDataStore {
+        <<interface>>
+        +loadInto(system) void
+        +saveNewMember(member) void
+        +savePayment(member, payment) void
+        +saveBooking(session) void
+        +saveAttendance(record) void
+        +deleteMember(member, sessions) void
+    }
+    class JdbcDataStore {
+        -inTransaction(action, work) void
+    }
+    class InMemoryDataStore {
+        <<Null Object>>
+    }
+    class DatabaseConnection {
+        <<Singleton>>
+        -Connection connection
+        +getInstance()$ DatabaseConnection
+        +getConnection() Connection
+    }
+    class MemberDAO {
+        +insert(conn, member) void
+        +findAll(conn) List~Member~
+        +updateMembership(conn, member) void
+        +delete(conn, id) void
+    }
+    class PaymentDAO
+    class SessionDAO
+    class AttendanceDAO
+    class TrainerDAO
+    class AdminDAO
+    class NotificationRecorder
+
+    GymDataStore <|.. JdbcDataStore
+    GymDataStore <|.. InMemoryDataStore
+    GymSystem --> GymDataStore : store
+    JdbcDataStore --> DatabaseConnection
+    JdbcDataStore --> MemberDAO
+    JdbcDataStore --> PaymentDAO
+    JdbcDataStore --> SessionDAO
+    JdbcDataStore --> AttendanceDAO
+    JdbcDataStore --> TrainerDAO
+    JdbcDataStore --> AdminDAO
+    BookingListener <|.. NotificationRecorder
+    NotificationRecorder --> GymDataStore : saves to
 
     Person <|-- Member
     Person <|-- Trainer

@@ -1,11 +1,14 @@
 package com.gym.ui;
 
+import com.gym.exception.DataAccessException;
 import com.gym.facade.GymFacade;
 import com.gym.model.Admin;
 import com.gym.model.AttendanceRecord;
 import com.gym.model.Member;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.Tab;
@@ -14,6 +17,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 
 import java.util.function.Function;
 
@@ -50,9 +54,34 @@ public class AdminView extends BorderPane {
         Button refreshButton = new Button("Refresh");
         refreshButton.setOnAction(e -> refresh());
 
+        Button deleteButton = new Button("Delete selected member");
+        deleteButton.getStyleClass().add("secondary-button");
+        deleteButton.setOnAction(e -> deleteSelected());
+
         Label title = new Label("All members");
         title.getStyleClass().add("section-title");
-        return new Tab("Members", UiHelper.tabBody(title, memberTable, refreshButton));
+        return new Tab("Members", UiHelper.tabBody(title, memberTable, new HBox(10, refreshButton, deleteButton)));
+    }
+
+    private void deleteSelected() {
+        Member selected = memberTable.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            UiHelper.error("Delete member", "Select a member first.");
+            return;
+        }
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                "Delete " + selected.getName() + "? Their payments, sessions and attendance will also be removed.",
+                ButtonType.YES, ButtonType.NO);
+        confirm.setHeaderText(null);
+        if (confirm.showAndWait().orElse(ButtonType.NO) != ButtonType.YES) {
+            return;
+        }
+        try {
+            facade.deleteMember(selected);
+        } catch (DataAccessException ex) {
+            UiHelper.error("Delete member", ex.getMessage());
+        }
+        refresh();
     }
 
     private Tab logsTab() {

@@ -27,6 +27,8 @@ Who uses it:
 - Java 21, OOP
 - JavaFX 21 for the GUI (jars are in `lib/javafx`, so nothing else to install)
 - CSS for styling the JavaFX screens
+- PostgreSQL database hosted on Supabase
+- JDBC with the PostgreSQL driver (`lib/postgresql-42.7.4.jar`)
 - Diagrams done in Mermaid (Use Case, Class) and draw.io (Sequence, Activity)
 
 ## Design Patterns Used
@@ -37,14 +39,24 @@ Who uses it:
 | Strategy | `PricingStrategy`, `RegularPricing`, `StudentPricing`, `SeniorPricing` | The discount is picked at payment time without changing the payment code. |
 | Observer | `BookingListener`, `BookingService`, `Trainer` | When a member books, `BookingService` notifies its listeners and the right trainer gets a notification. |
 | Facade | `GymFacade` | The JavaFX screens only talk to this one class instead of all the services. |
+| Singleton | `DatabaseConnection` | One shared JDBC connection, read from `db.properties`. |
+| Null Object | `InMemoryDataStore` | If there's no database configured, the app uses this store. Its save methods do nothing, so the rest of the code doesn't need `if (database != null)` checks everywhere. |
+
+The database part follows the DAO idea: each `...DAO` class has the SQL (CRUD with `PreparedStatement`) for one table. `JdbcDataStore` uses the DAOs and wraps the operations that touch more than one table (payment + membership update, booking + removing the slot, deleting a member) in a **transaction** with `commit()` / `rollback()`.
 
 ## Project Structure
 ```
 GYM Membership System/
 ├── README.md
 ├── run.bat                     # Builds and runs the app (Windows)
+├── db.properties.example       # Template for the database login (copy to db.properties)
 ├── .gitignore
-├── lib/javafx/                 # JavaFX 21 jars
+├── database/
+│   ├── schema.sql              # Tables (created automatically on first run)
+│   └── seed.sql                # Sample data (inserted when the tables are empty)
+├── lib/
+│   ├── javafx/                 # JavaFX 21 jars
+│   └── postgresql-42.7.4.jar   # JDBC driver
 ├── src/com/gym/
 │   ├── Main.java               # Entry point, launches the JavaFX app
 │   ├── model/                  # Person, Member, Trainer, Admin, plans, Session, Payment, AttendanceRecord
@@ -54,7 +66,10 @@ GYM Membership System/
 │   ├── factory/                # MembershipPlanFactory
 │   ├── pricing/                # PricingStrategy + implementations
 │   ├── observer/               # BookingListener
-│   ├── exception/              # MembershipExpiredException, SlotUnavailableException
+│   ├── exception/              # MembershipExpiredException, SlotUnavailableException, DataAccessException
+│   ├── db/                     # DatabaseConnection (Singleton), DatabaseInitializer
+│   ├── dao/                    # MemberDAO, PaymentDAO, SessionDAO, AttendanceDAO, TrainerDAO, AdminDAO
+│   ├── store/                  # GymDataStore + JdbcDataStore / InMemoryDataStore
 │   └── ui/                     # JavaFX screens + style.css
 └── docs/
     ├── project-brief.png
@@ -64,18 +79,20 @@ GYM Membership System/
 ```
 
 ## Setup / Execution Instructions
-You need a JDK 21 installed. JavaFX is already included in `lib/javafx`.
+You need a JDK 21 installed. JavaFX and the PostgreSQL driver are already included in `lib/`.
 
-**Easiest way (Windows):** double-click `run.bat`. It compiles everything into `bin/` and opens the app.
+**1. Database (optional).** Copy `db.properties.example` to `db.properties` and fill in your Supabase details (Supabase dashboard, then **Connect**, then **Session pooler**). On the first run the app creates the tables from `database/schema.sql` and adds the sample data by itself. If there's no `db.properties` or the database can't be reached, the app still runs in **offline mode** with sample data, but nothing is saved. The login screen shows which mode it's in.
+
+**2. Run it.** The easiest way on Windows is to double-click `run.bat`. It compiles everything into `bin/` and opens the app.
 
 **Manual way:**
 ```bash
 # compile
-javac --module-path lib/javafx --add-modules javafx.controls -d bin $(find src -name "*.java")
+javac --module-path lib/javafx --add-modules javafx.controls -cp lib/postgresql-42.7.4.jar -d bin $(find src -name "*.java")
 cp src/com/gym/ui/style.css bin/com/gym/ui/
 
-# run
-java --module-path lib/javafx --add-modules javafx.controls -cp bin com.gym.Main
+# run (on Windows use ; instead of : in the -cp list)
+java --module-path lib/javafx --add-modules javafx.controls -cp "bin:lib/postgresql-42.7.4.jar" com.gym.Main
 ```
 
 The app starts with some sample data so you can try it right away:
@@ -86,13 +103,14 @@ The app starts with some sample data so you can try it right away:
 ## Progress
 **Update 1 (Oct 24 - Nov 6):** JavaFX GUI with separate Member, Trainer and Admin dashboards. Applied the Singleton, Factory, Strategy, Observer and Facade patterns. Added custom exceptions for expired memberships and taken slots. Data is still in memory for now.
 
-**Update 2 (Nov 7 - Nov 13):** Connecting to a database through JDBC (planned).
+**Update 2 (Nov 7 - Nov 13):** Connected the system to a PostgreSQL database on Supabase through JDBC. Added DAO classes with CRUD, transactions for multi-step saves, automatic table creation, admin member delete, and an offline fallback (Null Object) for when there's no database.
 
 ## Screenshots
 | | |
 |---|---|
 | ![Login](docs/screenshots/update1/01-login.png) | ![Member](docs/screenshots/update1/02-member-membership.png) |
 | ![Access denied](docs/screenshots/update1/03-access-denied.png) | ![Trainer notifications](docs/screenshots/update1/07-trainer-notifications.png) |
+| ![Connected to Supabase](docs/screenshots/update2/01-login-connected.png) | ![Data after restart](docs/screenshots/update2/06-after-restart-admin-members.png) |
 
 ## UML Diagrams
 
@@ -139,7 +157,7 @@ flowchart LR
 Source file: [docs/uml/use-case-diagram.mmd](docs/uml/use-case-diagram.mmd)
 
 ### Class Diagram
-Updated for Update 1. `Member`, `Trainer` and `Admin` extend an abstract `Person`, and the three plan types extend an abstract `MembershipPlan`. The design patterns are marked with stereotypes.
+Updated for Update 2. `Member`, `Trainer` and `Admin` extend an abstract `Person`, and the three plan types extend an abstract `MembershipPlan`. The design patterns are marked with stereotypes. The database layer (`GymDataStore`, `JdbcDataStore`, the DAOs and `DatabaseConnection`) was added in Update 2.
 
 ```mermaid
 classDiagram
@@ -242,6 +260,53 @@ classDiagram
         +recordAttendance(member) AttendanceRecord
         +generateReport(members) String
     }
+
+    class GymDataStore {
+        <<interface>>
+        +loadInto(system) void
+        +saveNewMember(member) void
+        +savePayment(member, payment) void
+        +saveBooking(session) void
+        +saveAttendance(record) void
+        +deleteMember(member, sessions) void
+    }
+    class JdbcDataStore {
+        -inTransaction(action, work) void
+    }
+    class InMemoryDataStore {
+        <<Null Object>>
+    }
+    class DatabaseConnection {
+        <<Singleton>>
+        -Connection connection
+        +getInstance()$ DatabaseConnection
+        +getConnection() Connection
+    }
+    class MemberDAO {
+        +insert(conn, member) void
+        +findAll(conn) List~Member~
+        +updateMembership(conn, member) void
+        +delete(conn, id) void
+    }
+    class PaymentDAO
+    class SessionDAO
+    class AttendanceDAO
+    class TrainerDAO
+    class AdminDAO
+    class NotificationRecorder
+
+    GymDataStore <|.. JdbcDataStore
+    GymDataStore <|.. InMemoryDataStore
+    GymSystem --> GymDataStore : store
+    JdbcDataStore --> DatabaseConnection
+    JdbcDataStore --> MemberDAO
+    JdbcDataStore --> PaymentDAO
+    JdbcDataStore --> SessionDAO
+    JdbcDataStore --> AttendanceDAO
+    JdbcDataStore --> TrainerDAO
+    JdbcDataStore --> AdminDAO
+    BookingListener <|.. NotificationRecorder
+    NotificationRecorder --> GymDataStore : saves to
 
     Person <|-- Member
     Person <|-- Trainer

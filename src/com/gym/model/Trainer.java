@@ -27,10 +27,14 @@ public class Trainer extends Person implements BookingListener {
 
     public List<String> getNotifications() { return notifications; }
 
+    public static String bookingMessage(Session session) {
+        return "New booking: " + session.getMember().getName() + " on " + session.getSlot();
+    }
+
     @Override
     public void onSessionBooked(Session session) {
         if (session.getTrainer() == this) {
-            notifications.add("New booking: " + session.getMember().getName() + " on " + session.getSlot());
+            notifications.add(bookingMessage(session));
         }
     }
 
