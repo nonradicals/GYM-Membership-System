@@ -1,7 +1,8 @@
 -- Sample data, inserted only when the members table is empty.
 
 INSERT INTO admins (id, name, email, contact) VALUES
-    ('A001', 'Front Desk Admin', 'admin@gym.local', '0917-000-0001');
+    ('A001', 'Front Desk Admin', 'admin@gym.local', '0917-000-0001'),
+    ('A002', 'Operations Admin', 'ops@gym.local',   '0917-000-0002');
 
 INSERT INTO trainers (id, name, email, contact) VALUES
     ('T001', 'Maria Santos', 'maria@gym.local', '0917-111-1111'),

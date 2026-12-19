@@ -12,38 +12,47 @@ import javafx.stage.Stage;
 public class GymApp extends Application implements Navigator {
     private final GymFacade facade = new GymFacade();
     private Stage stage;
+    private Scene scene;
 
     @Override
     public void start(Stage primaryStage) {
         this.stage = primaryStage;
         stage.setTitle("Gym Membership System");
+        stage.setMinWidth(1000);
+        stage.setMinHeight(660);
         showLogin();
         stage.show();
     }
 
-    private void setRoot(Parent root, double width, double height) {
-        Scene scene = new Scene(root, width, height);
-        scene.getStylesheets().add(GymApp.class.getResource("style.css").toExternalForm());
-        stage.setScene(scene);
+    /** One scene for the whole app; only the root changes, so the window keeps its size. */
+    private void setRoot(Parent root) {
+        Theme.apply(root);
+        if (scene == null) {
+            scene = new Scene(root, 1180, 740);
+            scene.getStylesheets().add(UiHelper.stylesheet());
+            stage.setScene(scene);
+        } else {
+            scene.setRoot(root);
+        }
     }
 
     @Override
     public void showLogin() {
-        setRoot(new LoginView(facade, this), 480, 420);
+        setRoot(new LoginView(facade, this));
     }
 
     @Override
     public void showMemberDashboard(Member member) {
-        setRoot(new MemberView(facade, this, member), 760, 540);
+        setRoot(new MemberView(facade, this, member));
     }
 
     @Override
     public void showTrainerDashboard(Trainer trainer) {
-        setRoot(new TrainerView(facade, this, trainer), 760, 540);
+        setRoot(new TrainerView(facade, this, trainer));
     }
 
     @Override
     public void showAdminDashboard(Admin admin) {
-        setRoot(new AdminView(facade, this, admin), 820, 560);
+        setRoot(new AdminView(facade, this, admin));
     }
 }

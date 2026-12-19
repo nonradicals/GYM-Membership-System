@@ -1,6 +1,7 @@
 package com.gym.facade;
 
 import com.gym.core.GymSystem;
+import com.gym.exception.AuthenticationException;
 import com.gym.exception.MembershipExpiredException;
 import com.gym.exception.SlotUnavailableException;
 import com.gym.factory.MembershipPlanFactory;
@@ -9,6 +10,7 @@ import com.gym.model.AttendanceRecord;
 import com.gym.model.Member;
 import com.gym.model.MembershipPlan;
 import com.gym.model.Payment;
+import com.gym.model.Person;
 import com.gym.model.Session;
 import com.gym.model.SessionStatus;
 import com.gym.model.Trainer;
@@ -16,13 +18,72 @@ import com.gym.pricing.PricingStrategy;
 import com.gym.pricing.RegularPricing;
 import com.gym.pricing.SeniorPricing;
 import com.gym.pricing.StudentPricing;
+import com.gym.service.AuthService;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 public class GymFacade {
     private final GymSystem system = GymSystem.getInstance();
+    private final AuthService auth = new AuthService();
+
+    private static final Pattern EMAIL = Pattern.compile("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$");
+    private static final Pattern PH_MOBILE = Pattern.compile("^09\\d{9}$");
+    private static final Pattern USERNAME = Pattern.compile("^[a-zA-Z0-9_.]{3,20}$");
+
+    /** Checks the login and returns the matching member, trainer or admin. */
+    public Person login(String role, String username, String password) throws AuthenticationException {
+        String id = auth.authenticate(role, username, password);
+        List<? extends Person> pool;
+        switch (role) {
+            case "Trainer": pool = getTrainers(); break;
+            case "Admin":   pool = getAdmins(); break;
+            default:        pool = getMembers(); break;
+        }
+        return pool.stream().filter(p -> p.getId().equals(id)).findFirst()
+                .orElseThrow(() -> new AuthenticationException("Account " + id + " no longer exists. Ask the front desk.",
+                        AuthenticationException.Field.NONE));
+    }
+
+    /**
+     * Registers a member with a login after validating every field.
+     * Throws IllegalArgumentException with a message naming the first problem found.
+     */
+    public Member registerMemberWithLogin(String name, String email, String contact, String planType,
+                                          String username, String password, String confirm) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Full name is required.");
+        }
+        if (email == null || !EMAIL.matcher(email.trim()).matches()) {
+            throw new IllegalArgumentException("Enter a valid email address, like name@email.com.");
+        }
+        boolean emailUsed = getMembers().stream().anyMatch(m -> email.trim().equalsIgnoreCase(m.getEmail()));
+        if (emailUsed) {
+            throw new IllegalArgumentException("That email is already registered.");
+        }
+        String digits = contact == null ? "" : contact.replaceAll("[\\s-]", "");
+        if (!PH_MOBILE.matcher(digits).matches()) {
+            throw new IllegalArgumentException("Contact number must be an 11-digit mobile number starting with 09.");
+        }
+        if (username == null || !USERNAME.matcher(username.trim()).matches()) {
+            throw new IllegalArgumentException("Username must be 3 to 20 letters, numbers, dots or underscores.");
+        }
+        if (auth.isUsernameTaken(username)) {
+            throw new IllegalArgumentException("That username is taken.");
+        }
+        if (password == null || password.length() < 6) {
+            throw new IllegalArgumentException("Password must be at least 6 characters.");
+        }
+        if (!password.equals(confirm)) {
+            throw new IllegalArgumentException("Passwords do not match.");
+        }
+        Member member = registerMember(name, email, digits, planType);
+        auth.addAccount("Member", username, password, member.getId());
+        return member;
+    }
+
 
     public List<Member> getMembers() { return system.getMembers(); }
     public List<Trainer> getTrainers() { return system.getTrainers(); }

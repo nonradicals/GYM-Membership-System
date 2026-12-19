@@ -25,6 +25,7 @@ public class InMemoryDataStore implements GymDataStore {
     @Override
     public void loadInto(GymSystem system) {
         system.getAdmins().add(new Admin("A001", "Front Desk Admin", "admin@gym.local", "0917-000-0001"));
+        system.getAdmins().add(new Admin("A002", "Operations Admin", "ops@gym.local", "0917-000-0002"));
 
         Trainer maria = new Trainer("T001", "Maria Santos", "maria@gym.local", "0917-111-1111");
         maria.addAvailability("Mon 6:00 AM");

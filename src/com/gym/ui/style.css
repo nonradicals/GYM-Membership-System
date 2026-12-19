@@ -1,108 +1,781 @@
+/*
+  Gym Membership System theme
+  Direction: the gym floor at night. Black rubber, steel, volt floor markings.
+  Design pass based on unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
+
+  Every colour is a looked-up variable defined on .root (dark) and .root.light (light),
+  so switching theme is one style class on the scene root (see Theme.java).
+*/
+
+/* ---------- Dark (default) ---------- */
+
 .root {
+    -c-deep: #0f0f10;
+    -c-page: #141415;
+    -c-card: #19191b;
+    -c-hover: #1f1f21;
+    -c-raised: #232325;
+    -c-raised2: #2a2a2d;
+    -c-line: rgba(237, 237, 237, 0.08);
+    -c-line2: rgba(237, 237, 237, 0.12);
+    -c-line3: rgba(237, 237, 237, 0.16);
+    -c-line4: rgba(237, 237, 237, 0.24);
+    -c-row-line: rgba(237, 237, 237, 0.06);
+    -c-text: #ededed;
+    -c-text2: #a1a1a6;
+    -c-muted: #85858b;
+    -c-accent: #d4ff3a;
+    -c-accent-text: #d4ff3a;
+    -c-mark: #d4ff3a;
+    -c-primary-bg: #ededed;
+    -c-primary-fg: #0f0f10;
+    -c-primary-hover: #ffffff;
+    -c-primary-press: #d4d4d4;
+    -c-bar: #2f2f33;
+    -c-thumb: #2f2f33;
+    -c-thumb-hover: #3a3a3e;
+    -c-avatar: #2a2a2d;
+    -c-positive: #4cc38a;
+    -c-negative: #e5484d;
+    -c-waiting: #e2a336;
+    -c-success-bg: rgba(212, 255, 58, 0.10);
+    -c-success-fg: #d4ff3a;
+    -c-error-bg: rgba(229, 72, 77, 0.12);
+    -c-error-fg: #ff8f92;
+    -c-warn-bg: rgba(226, 163, 54, 0.10);
+    -c-warn-fg: #e2a336;
+    -c-danger-line: rgba(229, 72, 77, 0.35);
+    -c-danger-hover: rgba(229, 72, 77, 0.12);
+
     -fx-font-family: "Segoe UI", "Arial";
-    -fx-font-size: 13px;
-    -fx-background-color: #f4f5f7;
+    -fx-font-size: 14px;
+    -fx-base: #232325;
+    -fx-background: #141415;
+    -fx-control-inner-background: #19191b;
+    -fx-control-inner-background-alt: #19191b;
+    -fx-accent: #2a2a2d;
+    -fx-focus-color: #d4ff3a;
+    -fx-faint-focus-color: transparent;
+    -fx-selection-bar-non-focused: #2a2a2d;
+    -fx-background-color: -c-page;
+    -fx-text-fill: -c-text;
 }
 
-.login-pane {
-    -fx-background-color: linear-gradient(to bottom, #ffffff, #e9edf2);
+/* ---------- Light ---------- */
+
+.root.light {
+    -c-deep: #ffffff;
+    -c-page: #f6f6f7;
+    -c-card: #ffffff;
+    -c-hover: #f4f4f5;
+    -c-raised: #f0f0f1;
+    -c-raised2: #e7e7e9;
+    -c-line: rgba(23, 23, 23, 0.08);
+    -c-line2: rgba(23, 23, 23, 0.12);
+    -c-line3: rgba(23, 23, 23, 0.16);
+    -c-line4: rgba(23, 23, 23, 0.28);
+    -c-row-line: rgba(23, 23, 23, 0.06);
+    -c-text: #171717;
+    -c-text2: #525252;
+    -c-muted: #6e6e73;
+    -c-accent: #84cc16;
+    -c-accent-text: #4d7c0f;
+    -c-mark: #4d7c0f;
+    -c-primary-bg: #171717;
+    -c-primary-fg: #ffffff;
+    -c-primary-hover: #2a2a2a;
+    -c-primary-press: #000000;
+    -c-bar: #e4e4e7;
+    -c-thumb: #d4d4d8;
+    -c-thumb-hover: #a1a1aa;
+    -c-avatar: #e7e7e9;
+    -c-positive: #16a34a;
+    -c-negative: #dc2626;
+    -c-waiting: #b7791f;
+    -c-success-bg: rgba(132, 204, 22, 0.14);
+    -c-success-fg: #3f6212;
+    -c-error-bg: rgba(220, 38, 38, 0.08);
+    -c-error-fg: #b91c1c;
+    -c-warn-bg: rgba(183, 121, 31, 0.10);
+    -c-warn-fg: #92400e;
+    -c-danger-line: rgba(220, 38, 38, 0.35);
+    -c-danger-hover: rgba(220, 38, 38, 0.08);
+
+    -fx-base: #f0f0f1;
+    -fx-background: #f6f6f7;
+    -fx-control-inner-background: #ffffff;
+    -fx-control-inner-background-alt: #ffffff;
+    -fx-accent: #e7e7e9;
+    -fx-focus-color: #65a30d;
+    -fx-selection-bar-non-focused: #e7e7e9;
 }
 
-#login-title {
-    -fx-font-size: 24px;
-    -fx-font-weight: bold;
-    -fx-fill: #1f2d3d;
+.label { -fx-text-fill: -c-text; }
+.text-secondary { -fx-text-fill: -c-text2; }
+.muted { -fx-text-fill: -c-muted; }
+.mono { -fx-font-family: "Consolas", "Courier New", monospace; }
+
+/* ---------- Icons ---------- */
+
+.icon {
+    -fx-fill: transparent;
+    -fx-stroke: -c-muted;
+    -fx-stroke-width: 2;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
 }
 
-#login-message {
-    -fx-fill: #2e7d32;
-}
+.logo-mark .icon { -fx-stroke: -c-mark; }
 
-.muted {
-    -fx-text-fill: #6b7785;
-}
-
-.header {
-    -fx-background-color: #1f2d3d;
-}
-
-.header-title {
-    -fx-text-fill: white;
-    -fx-font-size: 18px;
-    -fx-font-weight: bold;
-}
-
-.header-subtitle {
-    -fx-text-fill: #b8c4d0;
-}
-
-.section-title {
-    -fx-font-weight: bold;
-    -fx-text-fill: #1f2d3d;
-}
-
-.card {
-    -fx-background-color: white;
-    -fx-background-radius: 6;
-    -fx-border-color: #dde2e8;
-    -fx-border-radius: 6;
-    -fx-padding: 12;
-}
-
-.button {
-    -fx-background-color: #f28c28;
-    -fx-text-fill: white;
-    -fx-font-weight: bold;
-    -fx-background-radius: 4;
+.theme-button {
+    -fx-background-color: transparent;
+    -fx-padding: 8;
+    -fx-background-radius: 8;
     -fx-cursor: hand;
 }
 
-.button:hover {
-    -fx-background-color: #d9761a;
+.theme-button:hover { -fx-background-color: -c-raised; }
+.theme-button:hover .icon { -fx-stroke: -c-text; }
+
+/* ---------- Login ---------- */
+
+.login, .login-visual { -fx-background-color: -c-deep; }
+.root.light .login-visual { -fx-background-color: -c-page; }
+
+.login-headline {
+    -fx-text-fill: -c-text;
+    -fx-font-size: 28px;
+    -fx-font-family: "Segoe UI Semibold", "Segoe UI";
+}
+
+.login-sub {
+    -fx-text-fill: -c-text2;
+    -fx-font-size: 16px;
+}
+
+.field-label {
+    -fx-text-fill: -c-text2;
+    -fx-font-size: 13px;
+}
+
+.segmented {
+    -fx-background-color: -c-card;
+    -fx-background-radius: 10;
+    -fx-border-color: -c-line;
+    -fx-border-radius: 10;
+    -fx-padding: 4;
+}
+
+.root.light .segmented { -fx-background-color: -c-raised; }
+
+.segment {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-text-fill: -c-text2;
+    -fx-font-size: 14px;
+    -fx-padding: 8 0 8 0;
+    -fx-cursor: hand;
+}
+
+.segment:hover { -fx-text-fill: -c-text; }
+
+.segment:selected {
+    -fx-background-color: -c-raised2;
+    -fx-text-fill: -c-text;
+}
+
+.root.light .segment:selected {
+    -fx-background-color: #ffffff;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.08), 4, 0, 0, 1);
+}
+
+.login-note { -fx-text-fill: -c-positive; }
+
+.source-line {
+    -fx-text-fill: -c-muted;
+    -fx-font-size: 12px;
+}
+
+.error-line {
+    -fx-text-fill: -c-negative;
+    -fx-font-size: 13px;
+}
+
+/* ---------- Membership card (a physical object: same in both themes) ---------- */
+
+.member-card {
+    -fx-background-color: linear-gradient(to bottom right, #2e2e31 0%, #1b1b1d 55%, #121213 100%);
+    -fx-background-radius: 16;
+    -fx-border-color: rgba(237, 237, 237, 0.10);
+    -fx-border-radius: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 40, 0, 0, 16);
+}
+
+.member-card .logo-mark .icon { -fx-stroke: #d4ff3a; }
+.member-card .status { -fx-text-fill: #ededed; }
+
+.card-chip {
+    -fx-background-color: linear-gradient(to bottom right, #e4e4e4, #9a9a9a);
+    -fx-background-radius: 6;
+}
+
+.card-brand {
+    -fx-text-fill: #ededed;
+    -fx-font-size: 13px;
+    -fx-font-family: "Segoe UI Semibold", "Segoe UI";
+}
+
+.card-name {
+    -fx-text-fill: #ededed;
+    -fx-font-size: 20px;
+}
+
+.card-meta {
+    -fx-text-fill: #a1a1a6;
+    -fx-font-size: 12px;
+}
+
+.card-figure {
+    -fx-text-fill: #ededed;
+    -fx-font-family: "Consolas", "Courier New", monospace;
+    -fx-font-size: 14px;
+}
+
+/* ---------- Shell ---------- */
+
+.sidebar {
+    -fx-background-color: -c-deep;
+    -fx-border-color: transparent -c-line transparent transparent;
+    -fx-padding: 24 16 16 16;
+}
+
+.brand-name {
+    -fx-text-fill: -c-text;
+    -fx-font-size: 16px;
+    -fx-font-family: "Segoe UI Semibold", "Segoe UI";
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -c-text2;
+    -fx-font-size: 15px;
+    -fx-alignment: center-left;
+    -fx-graphic-text-gap: 12;
+    -fx-padding: 0 12 0 12;
+    -fx-min-height: 40;
+    -fx-pref-height: 40;
+    -fx-background-radius: 10;
+    -fx-cursor: hand;
+}
+
+.nav-button:hover {
+    -fx-background-color: -c-hover;
+    -fx-text-fill: -c-text;
+}
+
+.nav-button:hover .icon { -fx-stroke: -c-text; }
+
+.nav-button-active,
+.nav-button-active:hover {
+    -fx-background-color: -c-raised;
+    -fx-text-fill: -c-text;
+    -fx-font-family: "Segoe UI Semibold", "Segoe UI";
+}
+
+.nav-button-active .icon { -fx-stroke: -c-text; }
+
+.nav-button .label { -fx-text-fill: -c-text2; -fx-font-size: 15px; }
+.nav-button:hover .label,
+.nav-button-active .label { -fx-text-fill: -c-text; }
+.nav-button-active .label { -fx-font-family: "Segoe UI Semibold", "Segoe UI"; }
+
+.nav-button .nav-count {
+    -fx-text-fill: -c-muted;
+    -fx-font-family: "Consolas", "Courier New", monospace;
+    -fx-font-size: 12px;
+}
+
+.user-row {
+    -fx-background-radius: 10;
+    -fx-padding: 8;
+}
+
+.user-name {
+    -fx-text-fill: -c-text;
+    -fx-font-size: 14px;
+    -fx-font-family: "Segoe UI Semibold", "Segoe UI";
+}
+
+.user-role {
+    -fx-text-fill: -c-muted;
+    -fx-font-size: 12px;
+}
+
+.avatar-circle { -fx-fill: -c-avatar; }
+
+.avatar-text {
+    -fx-text-fill: -c-text;
+    -fx-font-size: 13px;
+    -fx-font-family: "Segoe UI Semibold", "Segoe UI";
+}
+
+.topbar {
+    -fx-background-color: -c-page;
+    -fx-border-color: transparent transparent -c-line transparent;
+    -fx-padding: 0 32 0 32;
+    -fx-min-height: 64;
+    -fx-pref-height: 64;
+}
+
+.page-title {
+    -fx-text-fill: -c-text;
+    -fx-font-size: 20px;
+    -fx-font-family: "Segoe UI Semibold", "Segoe UI";
+}
+
+.date-label {
+    -fx-text-fill: -c-muted;
+    -fx-font-size: 13px;
+}
+
+.content-scroll,
+.content-scroll > .viewport {
+    -fx-background-color: -c-page;
+    -fx-background: -c-page;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.page { -fx-padding: 32; }
+
+/* ---------- Cards and figures ---------- */
+
+.card, .stat {
+    -fx-background-color: -c-card;
+    -fx-background-radius: 16;
+    -fx-border-color: -c-line;
+    -fx-border-radius: 16;
+}
+
+.card { -fx-padding: 24; }
+.stat { -fx-padding: 20 24 20 24; }
+
+.root.light .card, .root.light .stat {
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.04), 2, 0, 0, 1);
+}
+
+.card-title {
+    -fx-text-fill: -c-text;
+    -fx-font-size: 16px;
+    -fx-font-family: "Segoe UI Semibold", "Segoe UI";
+}
+
+.card-subtitle {
+    -fx-text-fill: -c-muted;
+    -fx-font-size: 13px;
+}
+
+.stat-label {
+    -fx-text-fill: -c-text2;
+    -fx-font-size: 13px;
+}
+
+.stat-value {
+    -fx-text-fill: -c-text;
+    -fx-font-size: 28px;
+    -fx-font-family: "Segoe UI Semibold", "Segoe UI";
+}
+
+.stat-value-accent { -fx-text-fill: -c-accent-text; }
+
+.stat-hint {
+    -fx-text-fill: -c-muted;
+    -fx-font-size: 12px;
+}
+
+.detail-key {
+    -fx-text-fill: -c-muted;
+    -fx-font-size: 13px;
+}
+
+.detail-value { -fx-text-fill: -c-text; }
+
+.amount-big {
+    -fx-text-fill: -c-text;
+    -fx-font-family: "Consolas", "Courier New", monospace;
+    -fx-font-size: 32px;
+}
+
+/* ---------- Check-in grid and chart ---------- */
+
+.cell {
+    -fx-background-color: -c-raised;
+    -fx-background-radius: 3;
+}
+
+.cell-on { -fx-background-color: -c-accent; }
+
+.cell-today {
+    -fx-border-color: -c-text;
+    -fx-border-radius: 3;
+    -fx-border-width: 1;
+}
+
+.cell-future { -fx-background-color: transparent; }
+
+.axis-label {
+    -fx-text-fill: -c-muted;
+    -fx-font-family: "Consolas", "Courier New", monospace;
+    -fx-font-size: 11px;
+}
+
+.bar {
+    -fx-background-color: -c-bar;
+    -fx-background-radius: 6 6 2 2;
+}
+
+.bar-today { -fx-background-color: -c-accent; }
+
+.bar-value {
+    -fx-text-fill: -c-text2;
+    -fx-font-family: "Consolas", "Courier New", monospace;
+    -fx-font-size: 12px;
+}
+
+/* ---------- Status ---------- */
+
+.status { -fx-text-fill: -c-text; -fx-font-size: 13px; -fx-graphic-text-gap: 8; }
+.dot-positive { -fx-fill: -c-positive; }
+.dot-negative { -fx-fill: -c-negative; }
+.dot-waiting  { -fx-fill: -c-waiting; }
+.dot-neutral  { -fx-fill: -c-muted; }
+
+.banner {
+    -fx-padding: 12 16 12 16;
+    -fx-background-radius: 10;
+    -fx-font-size: 14px;
+}
+
+.banner-success { -fx-background-color: -c-success-bg; -fx-text-fill: -c-success-fg; }
+.banner-error   { -fx-background-color: -c-error-bg;   -fx-text-fill: -c-error-fg; }
+.banner-warning { -fx-background-color: -c-warn-bg;    -fx-text-fill: -c-warn-fg; }
+
+/* ---------- Buttons ---------- */
+
+.button {
+    -fx-background-color: -c-primary-bg;
+    -fx-text-fill: -c-primary-fg;
+    -fx-font-size: 14px;
+    -fx-font-family: "Segoe UI Semibold", "Segoe UI";
+    -fx-background-radius: 10;
+    -fx-background-insets: 0;
+    -fx-padding: 0 20 0 20;
+    -fx-min-height: 40;
+    -fx-pref-height: 40;
+    -fx-cursor: hand;
+}
+
+.button:hover { -fx-background-color: -c-primary-hover; }
+.button:pressed { -fx-background-color: -c-primary-press; }
+
+.button:focused {
+    -fx-border-color: -fx-focus-color;
+    -fx-border-radius: 10;
+    -fx-border-width: 2;
+    -fx-border-insets: -3;
 }
 
 .secondary-button {
-    -fx-background-color: #5d6b7a;
+    -fx-background-color: transparent;
+    -fx-text-fill: -c-text;
+    -fx-border-color: -c-line3;
+    -fx-border-radius: 10;
 }
 
-.secondary-button:hover {
-    -fx-background-color: #46525e;
+.secondary-button:hover { -fx-background-color: -c-raised; }
+
+.danger-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -c-negative;
+    -fx-border-color: -c-danger-line;
+    -fx-border-radius: 10;
 }
 
-.badge-active {
-    -fx-text-fill: white;
-    -fx-background-color: #2e7d32;
-    -fx-padding: 2 8 2 8;
+.danger-button:hover { -fx-background-color: -c-danger-hover; }
+
+.big-button {
+    -fx-font-size: 16px;
+    -fx-min-height: 48;
+    -fx-pref-height: 48;
+    -fx-padding: 0 32 0 32;
+}
+
+.logout-button {
+    -fx-background-color: transparent;
+    -fx-padding: 8;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.logout-button:hover { -fx-background-color: -c-raised; }
+.logout-button:hover .icon { -fx-stroke: -c-negative; }
+
+/* Trainer and slot pickers */
+
+.pick {
+    -fx-background-color: -c-card;
+    -fx-background-radius: 12;
+    -fx-border-color: -c-line;
+    -fx-border-radius: 12;
+    -fx-padding: 12 16 12 12;
+    -fx-cursor: hand;
+    -fx-alignment: center-left;
+    -fx-text-fill: -c-text;
+}
+
+.pick:hover { -fx-background-color: -c-hover; }
+
+.pick:selected {
+    -fx-background-color: -c-raised;
+    -fx-border-color: -c-text;
+}
+
+.slot {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-border-color: -c-line3;
+    -fx-border-radius: 8;
+    -fx-text-fill: -c-text;
+    -fx-font-family: "Consolas", "Courier New", monospace;
+    -fx-font-size: 13px;
+    -fx-padding: 8 12 8 12;
+    -fx-cursor: hand;
+}
+
+.slot:hover { -fx-background-color: -c-raised; }
+
+.slot:selected {
+    -fx-background-color: -c-primary-bg;
+    -fx-border-color: -c-primary-bg;
+    -fx-text-fill: -c-primary-fg;
+}
+
+/* ---------- Inputs ---------- */
+
+.combo-box, .text-field, .password-field {
+    -fx-background-color: -c-card;
     -fx-background-radius: 10;
+    -fx-background-insets: 0;
+    -fx-border-color: -c-line2;
+    -fx-border-radius: 10;
+    -fx-min-height: 40;
+    -fx-pref-height: 40;
 }
 
-.badge-expired {
-    -fx-text-fill: white;
-    -fx-background-color: #c62828;
-    -fx-padding: 2 8 2 8;
+.text-field, .password-field {
+    -fx-text-fill: -c-text;
+    -fx-prompt-text-fill: -c-muted;
+    -fx-padding: 0 12 0 12;
+}
+
+.combo-box:hover, .text-field:hover { -fx-border-color: -c-line4; }
+.combo-box:focused, .text-field:focused { -fx-border-color: -fx-focus-color; }
+.text-field.invalid { -fx-border-color: -c-negative; }
+
+.combo-box > .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -c-text;
+    -fx-padding: 0 8 0 12;
+}
+
+.combo-box > .arrow-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 12 0 4;
+}
+
+.combo-box > .arrow-button > .arrow { -fx-background-color: -c-muted; }
+
+.combo-box-popup > .list-view {
+    -fx-background-color: -c-card;
+    -fx-border-color: -c-line2;
     -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-padding: 4;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 24, 0, 0, 8);
 }
 
-.success-text {
-    -fx-text-fill: #2e7d32;
-    -fx-font-weight: bold;
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -c-text;
+    -fx-padding: 8 12 8 12;
+    -fx-background-radius: 6;
 }
 
-.error-text {
-    -fx-text-fill: #c62828;
-    -fx-font-weight: bold;
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:filled:hover,
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:filled:selected {
+    -fx-background-color: -c-raised2;
 }
 
-.db-online {
-    -fx-text-fill: #2e7d32;
-    -fx-font-size: 11px;
+/* ---------- Tables and lists ---------- */
+
+.table-view, .list-view {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-table-cell-border-color: transparent;
 }
 
-.db-offline {
-    -fx-text-fill: #b26a00;
-    -fx-font-size: 11px;
+.table-view:focused, .list-view:focused {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+}
+
+.table-view .column-header-background { -fx-background-color: transparent; }
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -c-line transparent;
+    -fx-padding: 0 0 8 0;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: -c-muted;
+    -fx-font-size: 13px;
+    -fx-font-family: "Segoe UI", "Arial";
+    -fx-font-weight: normal;
+    -fx-alignment: center-left;
+    -fx-padding: 0 0 0 12;
+}
+
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -c-line transparent;
+}
+
+.table-view .placeholder .label,
+.list-view .placeholder .label,
+.empty-state { -fx-text-fill: -c-muted; }
+
+.table-row-cell {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -c-row-line transparent;
+    -fx-cell-size: 44;
+    -fx-text-fill: -c-text;
+}
+
+.table-row-cell:empty { -fx-border-color: transparent; }
+.table-row-cell:filled:hover { -fx-background-color: -c-hover; }
+
+.table-row-cell:filled:selected,
+.table-row-cell:filled:selected:hover { -fx-background-color: -c-raised2; }
+
+.table-cell {
+    -fx-text-fill: -c-text;
+    -fx-padding: 0 0 0 12;
+    -fx-alignment: center-left;
+    -fx-border-color: transparent;
+    -fx-background-color: transparent;
+}
+
+.table-cell.mono { -fx-text-fill: -c-text2; }
+
+.list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -c-text;
+    -fx-padding: 12;
+    -fx-border-color: transparent transparent -c-row-line transparent;
+}
+
+.list-cell:empty { -fx-border-color: transparent; }
+.list-cell:filled:hover { -fx-background-color: -c-hover; }
+
+.list-cell:filled:selected,
+.list-cell:filled:selected:hover {
+    -fx-background-color: -c-raised2;
+    -fx-text-fill: -c-text;
+}
+
+.feed-time {
+    -fx-text-fill: -c-muted;
+    -fx-font-family: "Consolas", "Courier New", monospace;
+    -fx-font-size: 12px;
+}
+
+/* ---------- Scrollbars ---------- */
+
+.scroll-bar {
+    -fx-background-color: transparent;
+    -fx-padding: 2;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: -c-thumb;
+    -fx-background-radius: 6;
+}
+
+.scroll-bar .thumb:hover { -fx-background-color: -c-thumb-hover; }
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-shape: " ";
+    -fx-padding: 0;
+}
+
+.corner { -fx-background-color: transparent; }
+
+/* ---------- Report ---------- */
+
+.text-area {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+}
+
+.text-area .content {
+    -fx-background-color: -c-page;
+    -fx-background-radius: 10;
+    -fx-padding: 16;
 }
 
 .report-area {
     -fx-font-family: "Consolas", "Courier New", monospace;
+    -fx-font-size: 13px;
+    -fx-text-fill: -c-text;
+}
+
+/* ---------- Dialogs ---------- */
+
+.dialog-pane {
+    -fx-background-color: -c-card;
+    -fx-padding: 0;
+}
+
+.dialog-pane > .header-panel {
+    -fx-background-color: -c-card;
+    -fx-padding: 24 24 0 24;
+}
+
+.dialog-pane > .header-panel .label {
+    -fx-text-fill: -c-text;
+    -fx-font-size: 18px;
+    -fx-font-family: "Segoe UI Semibold", "Segoe UI";
+}
+
+.dialog-pane > .content { -fx-padding: 20 24 8 24; }
+.dialog-pane > .content.label { -fx-text-fill: -c-text; }
+.dialog-pane .graphic-container { -fx-padding: 0; }
+.dialog-pane > .button-bar > .container { -fx-padding: 16 24 24 24; }
+.dialog-pane .button-bar .button { -fx-min-width: 88; }
+
+.dialog-pane .button-bar .button:cancel {
+    -fx-background-color: transparent;
+    -fx-text-fill: -c-text;
+    -fx-border-color: -c-line3;
+    -fx-border-radius: 10;
 }
