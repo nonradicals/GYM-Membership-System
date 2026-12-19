@@ -14,6 +14,11 @@ public class Member extends Person {
         this.status = MembershipStatus.EXPIRED;
     }
 
+    public void applyProfile(Member changes) {
+        updateContactDetails(changes.getName(), changes.getEmail(), changes.getContactNumber());
+        membershipPlan = changes.getMembershipPlan();
+    }
+
     public MembershipPlan getMembershipPlan() { return membershipPlan; }
     public void setMembershipPlan(MembershipPlan membershipPlan) { this.membershipPlan = membershipPlan; }
 

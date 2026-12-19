@@ -50,7 +50,21 @@ public class BookingService {
         return session;
     }
 
+    public void declineSession(Session session) {
+        requirePending(session);
+        store.updateSessionStatus(session, SessionStatus.CANCELLED);
+        session.cancel();
+        session.getTrainer().addAvailability(session.getSlot());
+    }
+
+    private void requirePending(Session session) {
+        if (session.getStatus() != SessionStatus.REQUESTED) {
+            throw new IllegalStateException("Only pending requests can be changed.");
+        }
+    }
+
     public void confirmSession(Session session) {
+        requirePending(session);
         store.updateSessionStatus(session, SessionStatus.CONFIRMED);
         session.confirm();
     }

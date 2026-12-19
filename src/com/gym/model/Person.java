@@ -2,12 +2,18 @@ package com.gym.model;
 
 public abstract class Person {
     private final String id;
-    private final String name;
-    private final String email;
-    private final String contactNumber;
+    private String name;
+    private String email;
+    private String contactNumber;
 
     protected Person(String id, String name, String email, String contactNumber) {
         this.id = id;
+        this.name = name;
+        this.email = email;
+        this.contactNumber = contactNumber;
+    }
+
+    protected void updateContactDetails(String name, String email, String contactNumber) {
         this.name = name;
         this.email = email;
         this.contactNumber = contactNumber;

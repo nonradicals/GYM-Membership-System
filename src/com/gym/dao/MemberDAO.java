@@ -51,6 +51,18 @@ public class MemberDAO {
         return members;
     }
 
+    public void updateProfile(Connection conn, Member member) throws SQLException {
+        String sql = "UPDATE members SET name=?, email=?, contact=?, plan_type=? WHERE id=?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, member.getName());
+            ps.setString(2, member.getEmail());
+            ps.setString(3, member.getContactNumber());
+            ps.setString(4, member.getMembershipPlan().getPlanName());
+            ps.setString(5, member.getId());
+            if (ps.executeUpdate() != 1) throw new SQLException("Member no longer exists.");
+        }
+    }
+
     public void updateMembership(Connection conn, Member member) throws SQLException {
         String sql = "UPDATE members SET plan_type = ?, start_date = ?, end_date = ?, status = ? WHERE id = ?";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {

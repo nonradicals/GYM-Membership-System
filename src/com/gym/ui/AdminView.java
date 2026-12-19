@@ -5,12 +5,16 @@ import com.gym.facade.GymFacade;
 import com.gym.model.Admin;
 import com.gym.model.AttendanceRecord;
 import com.gym.model.Member;
+import com.gym.model.Payment;
+import com.gym.service.ReportExportService.PaymentEntry;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
@@ -46,6 +50,9 @@ public class AdminView extends StackPane {
     private final FilteredList<Member> filteredMembers = new FilteredList<>(members, m -> true);
     private final TableView<Member> memberTable = UiHelper.table("No members match");
     private final TableView<AttendanceRecord> logTable = UiHelper.table("No check-ins yet");
+    private final TableView<PaymentEntry> paymentTable = UiHelper.table("No payments yet");
+    private final Label revenueStat = new Label();
+    private final Label paymentCountStat = new Label();
     private final TextArea reportArea = new TextArea();
 
     public AdminView(GymFacade facade, Navigator navigator, Admin admin) {
@@ -53,6 +60,7 @@ public class AdminView extends StackPane {
 
         DashboardShell shell = new DashboardShell(facade, navigator, admin.getName(), "Admin \u00B7 " + admin.getId());
         shell.addPage("Members", Icons.USERS, membersPage());
+        shell.addPage("Payments", Icons.CARD, paymentsPage());
         shell.addPage("Attendance logs", Icons.LIST, logsPage());
         shell.addPage("Reports", Icons.CHART, reportPage());
         getChildren().add(shell);
@@ -104,16 +112,55 @@ public class AdminView extends StackPane {
         refreshButton.getStyleClass().add("secondary-button");
         refreshButton.setOnAction(e -> refresh());
 
+        Button edit = new Button("Edit member");
+        edit.setOnAction(e -> editSelected());
+
         Button deleteButton = new Button("Delete member");
         deleteButton.getStyleClass().add("danger-button");
         deleteButton.setOnAction(e -> deleteSelected());
 
-        Label title = new Label("All members");
-        title.getStyleClass().add("card-title");
-        HBox toolbar = UiHelper.buttonRow(title, UiHelper.spacer(), searchBox, refreshButton, deleteButton);
+        Button exportMembers = new Button("Export CSV");
+        exportMembers.getStyleClass().add("secondary-button");
+        exportMembers.setOnAction(e -> Exports.exportCsv(getScene().getWindow(), "Member list",
+                "members-" + LocalDate.now() + ".csv", facade.exportMembersCsv()));
+
+        HBox toolbar = UiHelper.buttonRow(searchBox, UiHelper.spacer(), refreshButton, exportMembers, edit, deleteButton);
         VBox tableCard = UiHelper.card(null, null, toolbar, memberTable);
         VBox.setVgrow(tableCard, Priority.ALWAYS);
         return UiHelper.page(stats, overview, tableCard);
+    }
+
+    private void editSelected() {
+        Member member = memberTable.getSelectionModel().getSelectedItem();
+        if (member == null) {
+            UiHelper.error("Edit member", "Select a member first.");
+            return;
+        }
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.initOwner(getScene().getWindow());
+        dialog.setTitle("Edit member " + member.getId());
+        TextField name = new TextField(member.getName());
+        TextField email = new TextField(member.getEmail());
+        TextField contact = new TextField(member.getContactNumber());
+        ComboBox<String> plan = new ComboBox<>();
+        plan.getItems().setAll(facade.getPlanTypes());
+        plan.setValue(member.getMembershipPlan().getPlanName());
+        dialog.getDialogPane().setContent(new VBox(8, new Label("Full name"), name,
+                new Label("Email"), email, new Label("Mobile number"), contact,
+                new Label("Plan (keeps the current expiry date)"), plan));
+        ButtonType save = new ButtonType("Save", javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(save, ButtonType.CANCEL);
+        UiHelper.style(dialog);
+        dialog.getDialogPane().lookupButton(save).addEventFilter(
+                javafx.event.ActionEvent.ACTION, event -> {
+                    try {
+                        facade.editMember(member, name.getText(), email.getText(), contact.getText(), plan.getValue());
+                    } catch (IllegalArgumentException | DataAccessException ex) {
+                        event.consume();
+                        UiHelper.error("Edit member", ex.getMessage());
+                    }
+                });
+        if (dialog.showAndWait().orElse(ButtonType.CANCEL) == save) refresh();
     }
 
     private void deleteSelected() {
@@ -145,9 +192,49 @@ public class AdminView extends StackPane {
         logTable.getColumns().add(UiHelper.monoColumn("Member ID", r -> r.getMember().getId()));
         logTable.getColumns().add(UiHelper.monoColumn("Date", r -> r.getTimestamp().format(DATE)));
         logTable.getColumns().add(UiHelper.monoColumn("Time", r -> r.getTimestamp().format(TIME)));
-        VBox card = UiHelper.card("Every check-in", "All members, newest last", logTable);
+        Button exportLogs = new Button("Export CSV");
+        exportLogs.getStyleClass().add("secondary-button");
+        exportLogs.setOnAction(e -> Exports.exportCsv(getScene().getWindow(), "Attendance log",
+                "attendance-" + LocalDate.now() + ".csv", facade.exportAttendanceCsv()));
+        VBox card = UiHelper.card("Every check-in", "All members, newest last", logTable, UiHelper.buttonRow(exportLogs));
         VBox.setVgrow(card, Priority.ALWAYS);
         return UiHelper.page(card);
+    }
+
+    private VBox paymentsPage() {
+        HBox stats = UiHelper.columns(
+                UiHelper.stat("Total collected", revenueStat, "All completed payments"),
+                UiHelper.stat("Payments", paymentCountStat, null));
+
+        paymentTable.getColumns().add(UiHelper.monoColumn("Receipt", e -> e.payment().getPaymentId()));
+        paymentTable.getColumns().add(UiHelper.monoColumn("Date", e -> e.payment().getDate().format(DATE)));
+        paymentTable.getColumns().add(UiHelper.column("Member", e -> e.member().getName()));
+        paymentTable.getColumns().add(UiHelper.column("Pricing", e -> e.payment().getPricingType()));
+        paymentTable.getColumns().add(UiHelper.monoColumn("Amount", e -> peso(e.payment().getAmount())));
+        paymentTable.getColumns().add(UiHelper.statusColumn("Status", e -> e.payment().getStatus().name()));
+
+        Button printButton = new Button("Print receipt");
+        printButton.disableProperty().bind(paymentTable.getSelectionModel().selectedItemProperty().isNull());
+        printButton.setOnAction(e -> {
+            PaymentEntry entry = paymentTable.getSelectionModel().getSelectedItem();
+            Payment p = entry.payment();
+            Exports.showReceipt(getScene().getWindow(), "Receipt " + p.getPaymentId(),
+                    facade.receiptFor(entry.member(), p), facade.receiptFileName(p), true);
+        });
+
+        Button exportPayments = new Button("Export CSV");
+        exportPayments.getStyleClass().add("secondary-button");
+        exportPayments.setOnAction(e -> Exports.exportCsv(getScene().getWindow(), "Payment list",
+                "payments-" + LocalDate.now() + ".csv", facade.exportPaymentsCsv()));
+
+        VBox card = UiHelper.card("All payments", "Select a payment to print or save its receipt",
+                paymentTable, UiHelper.buttonRow(printButton, exportPayments));
+        VBox.setVgrow(card, Priority.ALWAYS);
+        return UiHelper.page(stats, card);
+    }
+
+    private static String peso(double amount) {
+        return "\u20B1" + String.format("%,.2f", amount);
     }
 
     private VBox reportPage() {
@@ -204,6 +291,13 @@ public class AdminView extends StackPane {
         latest.forEach(r -> feed.getChildren().add(feedRow(r)));
 
         logTable.getItems().setAll(logs);
+        List<PaymentEntry> payments = facade.getAllPayments();
+        paymentTable.getItems().setAll(payments);
+        double collected = payments.stream()
+                .filter(e -> e.payment().getStatus() == com.gym.model.PaymentStatus.COMPLETED)
+                .mapToDouble(e -> e.payment().getAmount()).sum();
+        revenueStat.setText(peso(collected));
+        paymentCountStat.setText(String.valueOf(payments.size()));
         reportArea.setText(facade.generateReport());
     }
 }

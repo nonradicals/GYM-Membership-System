@@ -73,28 +73,33 @@ public class TrainerView extends StackPane {
         bookingTable.getColumns().add(UiHelper.statusColumn("Status", s -> s.getStatus().name()));
 
         Button confirmButton = new Button("Confirm session");
-        confirmButton.setOnAction(e -> confirmSelected());
+        confirmButton.setOnAction(e -> resolveSelected(true));
+        Button decline = new Button("Decline");
+        decline.getStyleClass().add("secondary-button");
+        decline.setOnAction(e -> resolveSelected(false));
 
-        VBox card = UiHelper.card("Session requests", "Select a request, then confirm it",
-                bookingTable, UiHelper.buttonRow(confirmButton));
+        VBox card = UiHelper.card("Session requests", "Declining a request reopens the slot",
+                bookingTable, UiHelper.buttonRow(confirmButton, decline));
         VBox.setVgrow(card, Priority.ALWAYS);
         return UiHelper.page(stats, card);
     }
 
-    private void confirmSelected() {
+    private void resolveSelected(boolean confirm) {
+        String action = confirm ? "Confirm session" : "Decline session";
         Session selected = bookingTable.getSelectionModel().getSelectedItem();
         if (selected == null) {
-            UiHelper.error("Confirm session", "Select a session first.");
+            UiHelper.error(action, "Select a session first.");
             return;
         }
-        if (selected.getStatus() == SessionStatus.CONFIRMED) {
-            UiHelper.info("Confirm session", "That session is already confirmed.");
+        if (selected.getStatus() != SessionStatus.REQUESTED) {
+            UiHelper.info(action, "Select a pending request.");
             return;
         }
         try {
-            facade.confirmSession(selected);
+            if (confirm) facade.confirmSession(selected);
+            else facade.declineSession(selected);
         } catch (DataAccessException ex) {
-            UiHelper.error("Confirm session", ex.getMessage());
+            UiHelper.error(action, ex.getMessage());
         }
         refresh();
     }
@@ -200,6 +205,7 @@ public class TrainerView extends StackPane {
     private void refresh() {
         availabilityList.getItems().setAll(trainer.getAvailability());
         bookingTable.getItems().setAll(trainer.getAssignedSessions());
+        bookingTable.refresh();
         notificationList.getItems().setAll(trainer.getNotifications());
         clientAttendanceTable.getItems().setAll(facade.getClientAttendance(trainer));
 

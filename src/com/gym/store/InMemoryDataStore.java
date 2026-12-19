@@ -8,6 +8,7 @@ import com.gym.model.Member;
 import com.gym.model.MembershipPlan;
 import com.gym.model.MembershipStatus;
 import com.gym.model.Payment;
+import com.gym.model.PaymentStatus;
 import com.gym.model.Session;
 import com.gym.model.SessionStatus;
 import com.gym.model.Trainer;
@@ -44,6 +45,7 @@ public class InMemoryDataStore implements GymDataStore {
         juanPlan.activate(LocalDate.now().minusDays(20));
         juan.setMembershipPlan(juanPlan);
         juan.setStatus(MembershipStatus.ACTIVE);
+        juan.addPayment(new Payment("PAY001", 4000.00, "Regular", LocalDate.now().minusDays(20), PaymentStatus.COMPLETED));
         system.addMember(juan);
 
         Member ana = new Member("M002", "Ana Lim", "ana@mail.com", "0919-765-4321");
@@ -51,6 +53,7 @@ public class InMemoryDataStore implements GymDataStore {
         anaPlan.activate(LocalDate.now().minusMonths(2));
         ana.setMembershipPlan(anaPlan);
         ana.setStatus(MembershipStatus.EXPIRED);
+        ana.addPayment(new Payment("PAY002", 1275.00, "Student (15% off)", LocalDate.now().minusMonths(2), PaymentStatus.COMPLETED));
         system.addMember(ana);
 
         system.restoreAttendance(new AttendanceRecord("ATT001", juan, LocalDateTime.now().minusDays(3).withHour(7).withMinute(15)));
@@ -58,6 +61,7 @@ public class InMemoryDataStore implements GymDataStore {
         system.restoreAttendance(new AttendanceRecord("ATT003", ana, LocalDateTime.now().minusDays(40).withHour(6).withMinute(5)));
     }
 
+    @Override public void updateProfile(Member member) { }
     @Override public void saveNewMember(Member member) { }
     @Override public void savePayment(Member member, Payment payment) { }
     @Override public void deleteMember(Member member, List<Session> sessionsToRelease) { }

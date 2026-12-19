@@ -14,6 +14,7 @@ public interface GymDataStore {
     String getDescription();
     void loadInto(GymSystem system);
 
+    void updateProfile(Member member);
     void saveNewMember(Member member);
     void savePayment(Member member, Payment payment);
     void deleteMember(Member member, List<Session> sessionsToRelease);

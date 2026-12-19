@@ -129,7 +129,16 @@ public class MemberView extends StackPane {
         paymentTable.getColumns().add(UiHelper.column("Pricing", Payment::getPricingType));
         paymentTable.getColumns().add(UiHelper.monoColumn("Amount", p -> peso(p.getAmount())));
         paymentTable.getColumns().add(UiHelper.statusColumn("Status", p -> p.getStatus().name()));
-        VBox historyCard = UiHelper.card("Payment history", null, paymentTable);
+        Button saveReceipt = new Button("Save receipt");
+        saveReceipt.getStyleClass().add("secondary-button");
+        saveReceipt.disableProperty().bind(paymentTable.getSelectionModel().selectedItemProperty().isNull());
+        saveReceipt.setOnAction(e -> {
+            Payment p = paymentTable.getSelectionModel().getSelectedItem();
+            Exports.showReceipt(getScene().getWindow(), "Receipt " + p.getPaymentId(),
+                    facade.receiptFor(member, p), facade.receiptFileName(p), false);
+        });
+        VBox historyCard = UiHelper.card("Payment history", "Select a payment to view or save its receipt",
+                paymentTable, UiHelper.buttonRow(saveReceipt));
         HBox.setHgrow(historyCard, Priority.ALWAYS);
 
         HBox bottom = new HBox(16, planCard, historyCard);
@@ -256,8 +265,9 @@ public class MemberView extends StackPane {
 
         try {
             Payment payment = facade.payMembership(member, pricing);
-            UiHelper.info("Payment received", "Paid " + peso(payment.getAmount())
-                    + ". Your membership is active until " + member.getMembershipPlan().getEndDate().format(DATE) + ".");
+            refresh();
+            Exports.showReceipt(getScene().getWindow(), "Payment received",
+                    facade.receiptFor(member, payment), facade.receiptFileName(payment), false);
         } catch (DataAccessException ex) {
             UiHelper.error("Payment failed", ex.getMessage());
         }

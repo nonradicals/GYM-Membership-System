@@ -779,3 +779,18 @@
     -fx-border-color: -c-line3;
     -fx-border-radius: 10;
 }
+
+/* ---------- Receipt ---------- */
+
+.receipt-paper {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8;
+    -fx-border-color: -c-line2;
+    -fx-border-radius: 8;
+    -fx-padding: 20 24 20 24;
+}
+
+.receipt-text {
+    -fx-text-fill: #171717;
+    -fx-font-size: 13px;
+}

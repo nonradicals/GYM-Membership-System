@@ -101,6 +101,11 @@ public class JdbcDataStore implements GymDataStore {
     }
 
     @Override
+    public void updateProfile(Member member) {
+        execute("edit the member", conn -> memberDAO.updateProfile(conn, member));
+    }
+
+    @Override
     public void saveNewMember(Member member) {
         execute("save the new member", conn -> memberDAO.insert(conn, member));
     }
@@ -138,7 +143,12 @@ public class JdbcDataStore implements GymDataStore {
 
     @Override
     public void updateSessionStatus(Session session, SessionStatus newStatus) {
-        execute("update the session", conn -> sessionDAO.updateStatus(conn, session.getSessionId(), newStatus));
+        inTransaction("update the session", conn -> {
+            sessionDAO.updateStatus(conn, session.getSessionId(), newStatus);
+            if (newStatus == SessionStatus.CANCELLED) {
+                trainerDAO.insertSlot(conn, session.getTrainer().getId(), session.getSlot());
+            }
+        });
     }
 
     @Override

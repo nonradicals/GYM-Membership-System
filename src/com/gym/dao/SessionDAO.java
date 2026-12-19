@@ -28,10 +28,10 @@ public class SessionDAO {
     }
 
     public void updateStatus(Connection conn, String sessionId, SessionStatus status) throws SQLException {
-        try (PreparedStatement ps = conn.prepareStatement("UPDATE sessions SET status = ? WHERE id = ?")) {
+        try (PreparedStatement ps = conn.prepareStatement("UPDATE sessions SET status = ? WHERE id = ? AND status = 'REQUESTED'")) {
             ps.setString(1, status.name());
             ps.setString(2, sessionId);
-            ps.executeUpdate();
+            if (ps.executeUpdate() != 1) throw new SQLException("Request no longer available.");
         }
     }
 

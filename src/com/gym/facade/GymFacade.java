@@ -19,6 +19,8 @@ import com.gym.pricing.RegularPricing;
 import com.gym.pricing.SeniorPricing;
 import com.gym.pricing.StudentPricing;
 import com.gym.service.AuthService;
+import com.gym.service.ReportExportService;
+import com.gym.service.ReportExportService.PaymentEntry;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +30,26 @@ import java.util.stream.Collectors;
 public class GymFacade {
     private final GymSystem system = GymSystem.getInstance();
     private final AuthService auth = new AuthService();
+    private final ReportExportService exports = new ReportExportService();
+
+    /** Every payment in the gym, newest first, with the member who made it. */
+    public List<PaymentEntry> getAllPayments() {
+        List<PaymentEntry> all = new ArrayList<>();
+        for (Member m : getMembers()) {
+            for (Payment p : m.getPaymentHistory()) {
+                all.add(new PaymentEntry(m, p));
+            }
+        }
+        all.sort((a, b) -> b.payment().getDate().compareTo(a.payment().getDate()));
+        return all;
+    }
+
+    public String exportMembersCsv() { return exports.membersCsv(getMembers(), this::isMembershipActive); }
+    public String exportPaymentsCsv() { return exports.paymentsCsv(getAllPayments()); }
+    public String exportAttendanceCsv() { return exports.attendanceCsv(getAllAttendance()); }
+    public String receiptFor(Member member, Payment payment) { return exports.receipt(member, payment); }
+    public String receiptFileName(Payment payment) { return exports.receiptFileName(payment); }
+
 
     private static final Pattern EMAIL = Pattern.compile("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$");
     private static final Pattern PH_MOBILE = Pattern.compile("^09\\d{9}$");
@@ -53,20 +75,7 @@ public class GymFacade {
      */
     public Member registerMemberWithLogin(String name, String email, String contact, String planType,
                                           String username, String password, String confirm) {
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Full name is required.");
-        }
-        if (email == null || !EMAIL.matcher(email.trim()).matches()) {
-            throw new IllegalArgumentException("Enter a valid email address, like name@email.com.");
-        }
-        boolean emailUsed = getMembers().stream().anyMatch(m -> email.trim().equalsIgnoreCase(m.getEmail()));
-        if (emailUsed) {
-            throw new IllegalArgumentException("That email is already registered.");
-        }
-        String digits = contact == null ? "" : contact.replaceAll("[\\s-]", "");
-        if (!PH_MOBILE.matcher(digits).matches()) {
-            throw new IllegalArgumentException("Contact number must be an 11-digit mobile number starting with 09.");
-        }
+        String digits = validateProfile(null, name, email, contact);
         if (username == null || !USERNAME.matcher(username.trim()).matches()) {
             throw new IllegalArgumentException("Username must be 3 to 20 letters, numbers, dots or underscores.");
         }
@@ -75,6 +84,9 @@ public class GymFacade {
         }
         if (password == null || password.length() < 6) {
             throw new IllegalArgumentException("Password must be at least 6 characters.");
+        }
+        if (password.contains("|") || !password.equals(password.strip()) || password.lines().count() != 1) {
+            throw new IllegalArgumentException("Avoid |, line breaks and spaces at the ends of your password.");
         }
         if (!password.equals(confirm)) {
             throw new IllegalArgumentException("Passwords do not match.");
@@ -103,11 +115,45 @@ public class GymFacade {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Name is required.");
         }
+        // A deleted or offline member may still have a local login. Never reuse that ID.
+        auth.getAccounts().forEach(account -> system.getIds().observe(account.accountId()));
         Member member = new Member(system.getIds().next("M"), name.trim(), email.trim(), contact.trim());
         MembershipPlan plan = MembershipPlanFactory.createPlan(planType);
         system.getMembershipService().registerMember(member, plan);
         system.addMember(member);
         return member;
+    }
+
+    private String validateProfile(Member current, String name, String email, String contact) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Full name is required.");
+        }
+        if (email == null || !EMAIL.matcher(email.trim()).matches()) {
+            throw new IllegalArgumentException("Enter a valid email address, like name@email.com.");
+        }
+        boolean emailUsed = getMembers().stream().anyMatch(m -> m != current && email.trim().equalsIgnoreCase(m.getEmail()));
+        if (emailUsed) {
+            throw new IllegalArgumentException("That email is already registered.");
+        }
+        String digits = contact == null ? "" : contact.replaceAll("[\\s-]", "");
+        if (!PH_MOBILE.matcher(digits).matches()) {
+            throw new IllegalArgumentException("Contact number must be an 11-digit mobile number starting with 09.");
+        }
+        if (name.trim().length() > 100 || email.trim().length() > 100) {
+            throw new IllegalArgumentException("Name and email must each fit in 100 characters.");
+        }
+        return digits;
+    }
+
+    public void editMember(Member member, String name, String email, String contact, String planType) {
+        String digits = validateProfile(member, name, email, contact);
+        Member changes = new Member(member.getId(), name.trim(), email.trim(), digits);
+        var plan = MembershipPlanFactory.createPlan(planType);
+        var old = member.getMembershipPlan();
+        plan.restore(old.getStartDate(), old.getEndDate());
+        changes.setMembershipPlan(plan);
+        system.getStore().updateProfile(changes);
+        member.applyProfile(changes);
     }
 
     public void deleteMember(Member member) {
@@ -172,6 +218,10 @@ public class GymFacade {
         return system.getBookingService().requestBooking(member, trainer, slot);
     }
 
+    public void declineSession(Session session) {
+        system.getBookingService().declineSession(session);
+    }
+
     public void confirmSession(Session session) {
         system.getBookingService().confirmSession(session);
     }
@@ -185,7 +235,7 @@ public class GymFacade {
     public List<AttendanceRecord> getClientAttendance(Trainer trainer) {
         List<Member> clients = new ArrayList<>();
         for (Session s : trainer.getAssignedSessions()) {
-            if (!clients.contains(s.getMember())) {
+            if (s.getStatus() != SessionStatus.CANCELLED && !clients.contains(s.getMember())) {
                 clients.add(s.getMember());
             }
         }
