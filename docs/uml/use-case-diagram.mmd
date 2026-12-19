@@ -1,23 +1,30 @@
-%% Use Case Diagram - Gym Membership System
 flowchart LR
     Member([Member])
     Trainer([Trainer])
     Admin([Admin])
 
     subgraph System["Gym Membership System"]
+        Login(["Sign in with role, username and password"])
         UC1(["Register Membership"])
         UC2(["Make Payment"])
         UC3(["Renew Membership Plan"])
         UC4(["Request Gym Access"])
         UC5(["Book Training Session"])
         UC6(["Set Availability"])
-        UC7(["Confirm Session"])
+        UC7(["Confirm or Decline Session"])
         UC8(["View Client Attendance"])
         UC9(["Track Attendance"])
         UC10(["Monitor Attendance Logs"])
         UC11(["Generate Reports"])
+        Edit(["Manage members"])
+        Export(["Export CSV"])
+        Receipt(["Save receipt"])
+        Print(["Print receipt"])
     end
 
+    Member --> Login
+    Trainer --> Login
+    Admin --> Login
     Member --> UC1
     Member --> UC3
     Member --> UC4
@@ -30,7 +37,11 @@ flowchart LR
 
     Admin --> UC10
     Admin --> UC11
+    Admin --> Edit
+    Admin --> Export
+    Admin --> Print
+    Member --> Receipt
+    Member --> UC2
 
-    UC1 -. includes .-> UC2
     UC3 -. includes .-> UC2
-    UC5 -. includes .-> UC7
+    UC5 -. sends request .-> UC7

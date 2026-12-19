@@ -1,4 +1,3 @@
-%% Class Diagram - Gym Membership System (Update 2)
 classDiagram
     class Person {
         <<abstract>>
@@ -78,8 +77,35 @@ classDiagram
         -GymSystem instance$
         +getInstance()$ GymSystem
     }
+    class AuthenticationException
+    class ReportExportService {
+        +membersCsv(members, isActive) String
+        +paymentsCsv(payments) String
+        +attendanceCsv(records) String
+        +receipt(member, payment) String
+    }
+    class DashboardShell
+    class Theme
+    class Exports
+    DashboardShell ..> Theme
+    AdminView --> DashboardShell
+    TrainerView --> DashboardShell
+    MemberView --> DashboardShell
+    AdminView ..> Exports
+    MemberView ..> Exports
+    GymFacade --> ReportExportService
+    AuthService ..> AuthenticationException
+    class AuthService {
+        +authenticate(role, username, password) String
+        +isUsernameTaken(username) boolean
+        +addAccount(role, username, password, accountId)
+    }
+    GymFacade --> AuthService : verifies credentials
     class GymFacade {
         <<Facade>>
+        +editMember(member, name, email, contact, planType) void
+        +login(role, username, password) Person
+        +registerMemberWithLogin(...) Member
         +registerMember(...) Member
         +payMembership(member, pricing) Payment
         +checkIn(member) AttendanceRecord
@@ -93,6 +119,7 @@ classDiagram
     class BookingService {
         -List~BookingListener~ listeners
         +addListener(listener) void
+        +declineSession(session) void
         +requestBooking(member, trainer, slot) Session
     }
     class AttendanceService {
@@ -103,6 +130,7 @@ classDiagram
     class GymDataStore {
         <<interface>>
         +loadInto(system) void
+        +updateProfile(member) void
         +saveNewMember(member) void
         +savePayment(member, payment) void
         +saveBooking(session) void

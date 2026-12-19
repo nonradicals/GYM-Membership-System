@@ -1,0 +1,59 @@
+erDiagram
+    members ||--o{ payments : makes
+    members ||--o{ attendance : records
+    members ||--o{ sessions : requests
+    trainers ||--o{ sessions : handles
+    trainers ||--o{ trainer_slots : offers
+    trainers ||--o{ notifications : receives
+    admins {
+        varchar id PK
+        varchar name
+        varchar email
+        varchar contact
+    }
+    trainers {
+        varchar id PK
+        varchar name
+        varchar email
+        varchar contact
+    }
+    trainer_slots {
+        varchar trainer_id PK, FK
+        varchar slot PK
+    }
+    members {
+        varchar id PK
+        varchar name
+        varchar email
+        varchar contact
+        varchar plan_type
+        date start_date
+        date end_date
+        varchar status
+    }
+    payments {
+        varchar id PK
+        varchar member_id FK
+        numeric amount
+        varchar pricing_type
+        date paid_on
+        varchar status
+    }
+    sessions {
+        varchar id PK
+        varchar member_id FK
+        varchar trainer_id FK
+        varchar slot
+        varchar status
+    }
+    attendance {
+        varchar id PK
+        varchar member_id FK
+        timestamp checked_in_at
+    }
+    notifications {
+        serial id PK
+        varchar trainer_id FK
+        varchar message
+        timestamp created_at
+    }
