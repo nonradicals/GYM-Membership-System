@@ -46,7 +46,13 @@ public class AuthService {
         if (!Files.exists(file)) {
             writeDefaults();
         }
-        load();
+        load(file);
+        Path local = registrationFile();
+        if (!local.equals(file) && Files.exists(local)) load(local);
+    }
+
+    private Path registrationFile() {
+        return FILE.equals(file) ? Path.of("local-accounts.txt") : file;
     }
 
     /**
@@ -94,10 +100,11 @@ public class AuthService {
     /** Adds a login for a newly registered account and saves it to the file. */
     public void addAccount(String role, String username, String password, String accountId) {
         Credential c = new Credential(role, username.trim(), password, accountId);
-        byUsername.put(c.username().toLowerCase(Locale.ROOT), c);
+        Path file = registrationFile();
         try {
             Files.writeString(file, format(c) + System.lineSeparator(), StandardCharsets.UTF_8,
-                    java.nio.file.StandardOpenOption.APPEND);
+                    java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+            byUsername.put(c.username().toLowerCase(Locale.ROOT), c);
         } catch (IOException e) {
             throw new UncheckedIOException("Could not save the new login to " + file, e);
         }
@@ -107,7 +114,7 @@ public class AuthService {
         return new ArrayList<>(byUsername.values());
     }
 
-    private void load() {
+    private void load(Path file) {
         try {
             for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
                 String t = line.trim();
@@ -131,7 +138,7 @@ public class AuthService {
                 "# Demo login accounts for the Gym Membership System.",
                 "# DEMO ONLY: passwords are plain text so they can be shown in the presentation.",
                 "# Format: Role | username | password | accountId",
-                "# New members registered in the app are added at the end.",
+                "# New member logins are stored separately in local-accounts.txt.",
                 "",
                 format(new Credential("Member", "juan", "juan123", "M001")),
                 format(new Credential("Member", "ana", "ana123", "M002")),

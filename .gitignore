@@ -6,3 +6,4 @@ bin/
 .claude/
 db.properties
 sources.txt
+local-accounts.txt

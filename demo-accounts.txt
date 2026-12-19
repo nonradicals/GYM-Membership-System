@@ -1,0 +1,11 @@
+# Demo login accounts for the Gym Membership System.
+# DEMO ONLY: passwords are plain text so they can be shown in the presentation.
+# Format: Role | username | password | accountId
+# New member logins are stored separately in local-accounts.txt.
+
+Member  | juan      | juan123     | M001
+Member  | ana       | ana123      | M002
+Trainer | maria     | maria123    | T001
+Trainer | carlo     | carlo123    | T002
+Admin   | admin     | admin123    | A001
+Admin   | ops       | ops123      | A002
